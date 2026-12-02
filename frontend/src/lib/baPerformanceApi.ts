@@ -521,8 +521,9 @@ export async function downloadStorePerformanceExcel(params: PerformanceExportPar
   const period = data.periodLabel || ''
 
   const storeAoA: (string | number | null | undefined)[][] = [
-    ['City', 'Town', 'Store', period, '', '', '', '', ''],
+    ['City', 'Town', 'Store', 'Supervisor', period, '', '', '', '', ''],
     [
+      '',
       '',
       '',
       '',
@@ -537,6 +538,7 @@ export async function downloadStorePerformanceExcel(params: PerformanceExportPar
       String(r.City ?? ''),
       String(r.Town ?? ''),
       String(r.Store ?? ''),
+      String(r.Supervisor ?? ''),
       r['Unit Target Assigned'] as number | null,
       r['Unit Target Achieved'] as number | null,
       r['% Achievement in Units'] as number | null,

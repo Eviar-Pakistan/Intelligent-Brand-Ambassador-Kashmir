@@ -132,6 +132,15 @@ def _supervisor_by_store_id() -> dict[int, int]:
     return mapping
 
 
+def _supervisor_name_by_store_id() -> dict[int, str]:
+    mapping: dict[int, str] = {}
+    for sup in Supervisor.objects.select_related('user').prefetch_related('stores').all():
+        name = (sup.name or '').strip()
+        for store in sup.stores.all():
+            mapping[store.id] = name
+    return mapping
+
+
 def _sku_label(key_or_label: str) -> str:
     s = (key_or_label or '').strip()
     if not s:
@@ -480,6 +489,8 @@ def build_store_performance_export(
         for s in Store.objects.filter(pk__in=missing):
             store_by_id[s.id] = s
 
+    supervisor_name_by_store = _supervisor_name_by_store_id()
+
     store_rows: list[dict] = []
     for sid in sorted(
         relevant_ids,
@@ -498,6 +509,7 @@ def build_store_performance_export(
                 'City': store_obj.city or '',
                 'Town': '',
                 'Store': store_obj.name or '',
+                'Supervisor': supervisor_name_by_store.get(sid, ''),
                 'Unit Target Assigned': None,
                 'Unit Target Achieved': None,
                 '% Achievement in Units': None,
