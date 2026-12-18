@@ -15,11 +15,13 @@ import {
   SESSION_KEYS,
   STOCK_OPTIONS,
   canolaSalesFields,
+  sunflowerSalesFields,
   competitiveFields,
   gheeSalesFields,
   interceptionFields,
   oilSalesFields,
   stockCanolaFields,
+  stockSunflowerFields,
   stockGheeFields,
   stockOilFields,
   stockWaadiFields,
@@ -166,7 +168,8 @@ function categoryFromSkuLabel(sku: string): ProductCategory | null {
   const t = sku.trim().toLowerCase()
   if (!t) return null
   if (baPerformanceCategories.includes(sku as ProductCategory)) return sku as ProductCategory
-  // Canola before generic "oil" so it is not mapped to Cooking Oil.
+  // Sunflower and Canola before generic "oil" so they are not mapped to Cooking Oil.
+  if (t.includes('sunflower')) return 'Sunflower'
   if (t.includes('canola') || t.startsWith('canola')) return 'Kashmir Canola'
   if (t.includes('waadi') || t.startsWith('wbp')) return 'Waadi Banaspati'
   if (t.includes('banaspati') || t.startsWith('kbp')) return 'Kashmir Banaspati'
@@ -235,6 +238,9 @@ export function BaDailySalesPage() {
     }
     if (showCategory(targetCats, 'Kashmir Canola')) {
       sections.push({ title: 'Kashmir Canola', fields: canolaSalesFields })
+    }
+    if (showCategory(targetCats, 'Sunflower')) {
+      sections.push({ title: 'Sunflower', fields: sunflowerSalesFields })
     }
     return sections
   }, [targetCats])
@@ -329,6 +335,9 @@ export function BaStockReportPage() {
     if (showCategory(targetCats, 'Kashmir Canola')) {
       sections.push({ title: 'Kashmir Canola', fields: stockCanolaFields })
     }
+    if (showCategory(targetCats, 'Sunflower')) {
+      sections.push({ title: 'Sunflower', fields: stockSunflowerFields })
+    }
     return sections.length
       ? sections
       : [
@@ -336,6 +345,7 @@ export function BaStockReportPage() {
           { title: 'Kashmir Banaspati', fields: stockGheeFields },
           { title: 'Waadi Banaspati', fields: stockWaadiFields },
           { title: 'Kashmir Canola', fields: stockCanolaFields },
+          { title: 'Sunflower', fields: stockSunflowerFields },
         ]
   }, [targetCats])
 

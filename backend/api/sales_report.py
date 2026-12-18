@@ -39,11 +39,19 @@ CANOLA_PACK_KEYS = (
     'canolaBtl45',
 )
 
+SUNFLOWER_PACK_KEYS = (
+    'sunflowerBox1x5',
+    'sunflowerPouch1',
+    'sunflowerBtl3',
+    'sunflowerBtl45',
+)
+
 CATEGORY_PACK_KEYS = {
     'Kashmir Cooking Oil': OIL_PACK_KEYS,
     'Kashmir Banaspati': GHEE_PACK_KEYS,
     'Waadi Banaspati': WAADI_PACK_KEYS,
     'Kashmir Canola': CANOLA_PACK_KEYS,
+    'Sunflower': SUNFLOWER_PACK_KEYS,
 }
 
 # kg (or LTR treated as kg) per form unit. BA still enters units; totals convert here.
@@ -77,6 +85,11 @@ PACK_KG_PER_UNIT: dict[str, float] = {
     'canolaPouch1': 1.0,
     'canolaBtl3': 3.0,
     'canolaBtl45': 4.5,
+    # Sunflower
+    'sunflowerBox1x5': 5.0,
+    'sunflowerPouch1': 1.0,
+    'sunflowerBtl3': 3.0,
+    'sunflowerBtl45': 4.5,
 }
 
 PACK_KEY_LABELS: dict[str, str] = {
@@ -104,13 +117,17 @@ PACK_KEY_LABELS: dict[str, str] = {
     'canolaPouch1': 'Canola 1L Pouches',
     'canolaBtl3': 'Canola 3L Bottle',
     'canolaBtl45': 'Canola 4.5L Bottle',
+    'sunflowerBox1x5': 'Sunflower 1x5L Box',
+    'sunflowerPouch1': 'Sunflower 1L Pouch',
+    'sunflowerBtl3': 'Sunflower 3L Bottle',
+    'sunflowerBtl45': 'Sunflower 4.5L Bottle',
 }
 
 PACK_LABEL_TO_KEY: dict[str, str] = {label: key for key, label in PACK_KEY_LABELS.items()}
 
 
 def all_pack_keys() -> tuple[str, ...]:
-    return OIL_PACK_KEYS + GHEE_PACK_KEYS + WAADI_PACK_KEYS + CANOLA_PACK_KEYS
+    return OIL_PACK_KEYS + GHEE_PACK_KEYS + WAADI_PACK_KEYS + CANOLA_PACK_KEYS + SUNFLOWER_PACK_KEYS
 
 
 def _f(val) -> float:
@@ -141,23 +158,26 @@ def category_sales_from_json(sales: dict | None) -> dict[str, float]:
     ghee_packs = _sum_pack_kg(sales, GHEE_PACK_KEYS)
     waadi_packs = _sum_pack_kg(sales, WAADI_PACK_KEYS)
     canola_packs = _sum_pack_kg(sales, CANOLA_PACK_KEYS)
+    sunflower_packs = _sum_pack_kg(sales, SUNFLOWER_PACK_KEYS)
 
     oil = oil_packs if oil_packs > 0 else _f(sales.get('salesOil'))
     ghee = ghee_packs if ghee_packs > 0 else _f(sales.get('salesGhee'))
     waadi = waadi_packs if waadi_packs > 0 else _f(sales.get('salesWaadi'))
     canola = canola_packs if canola_packs > 0 else _f(sales.get('salesCanola'))
+    sunflower = sunflower_packs if sunflower_packs > 0 else _f(sales.get('salesSunflower'))
 
     return {
         'Kashmir Cooking Oil': round(oil, 1),
         'Kashmir Banaspati': round(ghee, 1),
         'Waadi Banaspati': round(waadi, 1),
         'Kashmir Canola': round(canola, 1),
+        'Sunflower': round(sunflower, 1),
     }
 
 
 def normalize_sales_json(sales: dict | None) -> dict:
     """
-    Derive salesOil / salesGhee / salesWaadi / salesCanola in kg from pack unit fields.
+    Derive salesOil / salesGhee / salesWaadi / salesCanola / salesSunflower in kg from pack unit fields.
     Raw SKU keys stay as unit counts entered by the BA.
     """
     if not isinstance(sales, dict):
@@ -169,12 +189,14 @@ def normalize_sales_json(sales: dict | None) -> dict:
     ghee = cats['Kashmir Banaspati']
     waadi = cats['Waadi Banaspati']
     canola = cats['Kashmir Canola']
-    sku_sum = oil + ghee + waadi + canola
+    sunflower = cats['Sunflower']
+    sku_sum = oil + ghee + waadi + canola + sunflower
 
     out['salesOil'] = oil
     out['salesGhee'] = ghee
     out['salesWaadi'] = waadi
     out['salesCanola'] = canola
+    out['salesSunflower'] = sunflower
 
     # Drop manual grand total when SKU units drive the report (legacy rows may still have it).
     if sku_sum > 0:

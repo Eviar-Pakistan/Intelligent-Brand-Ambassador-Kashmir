@@ -18,6 +18,7 @@ import {
 import { peekDailyReportsCache, setDailyReportsCache } from '../../lib/hoDataCache'
 import {
   canolaSalesFields,
+  sunflowerSalesFields,
   competitiveFields,
   DEFAULT_OTHER_BRANDS,
   gheeSalesFields,
@@ -25,6 +26,7 @@ import {
   oilSalesFields,
   STOCK_OPTIONS,
   stockCanolaFields,
+  stockSunflowerFields,
   stockGheeFields,
   stockOilFields,
   stockWaadiFields,
@@ -53,6 +55,7 @@ const STOCK_SECTIONS: { title: string; fields: FieldDef[] }[] = [
   { title: 'Kashmir Banaspati', fields: stockGheeFields },
   { title: 'Waadi Banaspati', fields: stockWaadiFields },
   { title: 'Kashmir Canola', fields: stockCanolaFields },
+  { title: 'Sunflower', fields: stockSunflowerFields },
 ]
 
 const SALES_SECTIONS: { title: string; fields: FieldDef[] }[] = [
@@ -63,6 +66,7 @@ const SALES_SECTIONS: { title: string; fields: FieldDef[] }[] = [
   { title: 'Kashmir Banaspati', fields: gheeSalesFields },
   { title: 'Waadi Banaspati', fields: waadiSalesFields },
   { title: 'Kashmir Canola', fields: canolaSalesFields },
+  { title: 'Sunflower', fields: sunflowerSalesFields },
 ]
 
 const STOCK_FIELDS: FieldDef[] = STOCK_SECTIONS.flatMap((s) => s.fields)
@@ -842,8 +846,8 @@ export function DailyReportsPage({ misEditable = false }: { misEditable?: boolea
         setLoading(false)
         silent = true
       } else {
-        setLoading(true)
-        setError(null)
+      setLoading(true)
+      setError(null)
       }
     }
     try {
@@ -990,9 +994,9 @@ export function DailyReportsPage({ misEditable = false }: { misEditable?: boolea
             >
               <Download size={15} /> Download Excel
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => void load()}>
-              Refresh
-            </Button>
+          <Button variant="secondary" size="sm" onClick={() => void load()}>
+            Refresh
+          </Button>
           </div>
         }
       />

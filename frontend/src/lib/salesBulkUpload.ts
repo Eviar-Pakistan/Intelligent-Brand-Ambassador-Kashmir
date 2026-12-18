@@ -4,7 +4,7 @@
  * BA Code is required; ambassador name is taken from Ambassadors in the database.
  *
  * Categories (LMT):
- *   Kashmir Cooking Oil (KCO / KPGO) · Kashmir Banaspati (KBP) · Waadi Banaspati (WBP) · Kashmir Canola
+ *   Kashmir Cooking Oil (KCO / KPGO) · Kashmir Banaspati (KBP) · Waadi Banaspati (WBP) · Kashmir Canola · Sunflower
  * One row = one BA + month + category + SKU + target.
  * Same BA can appear on many rows (e.g. all three categories, one or more SKUs each).
  */
@@ -87,6 +87,9 @@ export function resolveProductCategory(raw: string): ProductCategory | null {
   if (t === 'kashmir canola' || t === 'canola' || t === 'kcanola') {
     return 'Kashmir Canola'
   }
+  if (t === 'sunflower' || t === 'kashmir sunflower' || t === 'sunflower oil') {
+    return 'Sunflower'
+  }
   const exact = baPerformanceCategories.find((c) => normalizeLabel(c) === t)
   return exact ?? null
 }
@@ -152,10 +155,10 @@ export async function downloadSalesBulkTemplate(opts?: {
     ],
     ['3. Month — full month name (e.g. September) or YYYY-MM. Blank = current month.'],
     [
-      '4. Category — one of: Kashmir Cooking Oil (KCO), Kashmir Banaspati (KBP), Waadi Banaspati (WBP), Kashmir Canola.',
+      '4. Category — one of: Kashmir Cooking Oil (KCO), Kashmir Banaspati (KBP), Waadi Banaspati (WBP), Kashmir Canola, Sunflower.',
     ],
     [
-      '5. SKU — one pack from that category, OR several packs in one cell separated by commas (then Target is for the whole category). Kashmir Canola packs: Canola 1x5L Box, Canola 1L Pouches, Canola 3L Bottle, Canola 4.5L Bottle.',
+      '5. SKU — one pack from that category, OR several packs in one cell separated by commas (then Target is for the whole category). Kashmir Canola packs: Canola 1x5L Box, Canola 1L Pouches, Canola 3L Bottle, Canola 4.5L Bottle. Sunflower packs: Sunflower 1x5L Box, Sunflower 1L Pouch, Sunflower 3L Bottle, Sunflower 4.5L Bottle.',
     ],
     [
       '6. Same BA Code can appear on many rows — e.g. four categories (Oil / Banaspati / Waadi / Canola).',
@@ -315,11 +318,11 @@ export async function parseSalesBulkFile(file: File): Promise<SalesParseResult> 
     const category = resolveProductCategory(categoryRaw)
     if (!categoryRaw) {
       rowErrors.push(
-        `Row ${rowNum}: Category is required (Kashmir Cooking Oil / Kashmir Banaspati / Waadi Banaspati / Kashmir Canola).`,
+        `Row ${rowNum}: Category is required (Kashmir Cooking Oil / Kashmir Banaspati / Waadi Banaspati / Kashmir Canola / Sunflower).`,
       )
     } else if (!category) {
       rowErrors.push(
-        `Row ${rowNum}: unknown Category "${categoryRaw}" — use Kashmir Cooking Oil (KCO), Kashmir Banaspati (KBP), Waadi Banaspati (WBP), or Kashmir Canola.`,
+        `Row ${rowNum}: unknown Category "${categoryRaw}" — use Kashmir Cooking Oil (KCO), Kashmir Banaspati (KBP), Waadi Banaspati (WBP), Kashmir Canola, or Sunflower.`,
       )
     }
 

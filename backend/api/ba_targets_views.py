@@ -61,6 +61,7 @@ CATEGORY_NAMES = (
     'Kashmir Banaspati',
     'Waadi Banaspati',
     'Kashmir Canola',
+    'Sunflower',
 )
 
 CATEGORY_SKU_KEYS = {
@@ -101,6 +102,13 @@ CATEGORY_SKU_KEYS = {
         'canolaBtl45',
         'salesCanola',
     ),
+    'Sunflower': (
+        'sunflowerBox1x5',
+        'sunflowerPouch1',
+        'sunflowerBtl3',
+        'sunflowerBtl45',
+        'salesSunflower',
+    ),
 }
 
 # Catalog pack labels per category (for default assigned SKUs when HO sets category target).
@@ -137,6 +145,12 @@ CATEGORY_PACK_LABELS = {
         'Canola 3L Bottle',
         'Canola 4.5L Bottle',
     ],
+    'Sunflower': [
+        'Sunflower 1x5L Box',
+        'Sunflower 1L Pouch',
+        'Sunflower 3L Bottle',
+        'Sunflower 4.5L Bottle',
+    ],
 }
 
 
@@ -145,7 +159,9 @@ def _category_for_sku(sku: str) -> str | None:
     if s in CATEGORY_NAMES:
         return s
     low = s.lower()
-    # Canola before generic "oil" so it is not mapped to Cooking Oil.
+    # Sunflower and Canola before generic "oil" so they are not mapped to Cooking Oil.
+    if 'sunflower' in low:
+        return 'Sunflower'
     if 'canola' in low:
         return 'Kashmir Canola'
     if 'waadi' in low or low.startswith('wbp'):

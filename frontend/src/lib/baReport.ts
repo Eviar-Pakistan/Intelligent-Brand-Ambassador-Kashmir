@@ -48,6 +48,13 @@ export const CANOLA_PACK_KEYS = [
   'canolaBtl45',
 ] as const
 
+export const SUNFLOWER_PACK_KEYS = [
+  'sunflowerBox1x5',
+  'sunflowerPouch1',
+  'sunflowerBtl3',
+  'sunflowerBtl45',
+] as const
+
 /** kg (or LTR as kg) per form unit — BA still enters units; category totals convert here. */
 export const PACK_KG_PER_UNIT: Record<string, number> = {
   kpgoCan10: 10,
@@ -75,6 +82,10 @@ export const PACK_KG_PER_UNIT: Record<string, number> = {
   canolaPouch1: 1,
   canolaBtl3: 3,
   canolaBtl45: 4.5,
+  sunflowerBox1x5: 5,
+  sunflowerPouch1: 1,
+  sunflowerBtl3: 3,
+  sunflowerBtl45: 4.5,
 }
 
 export const interceptionFields: FieldDef[] = [
@@ -133,6 +144,13 @@ export const canolaSalesFields: FieldDef[] = [
   { key: 'canolaBtl45', label: `Canola 4.5L Bottle${UNITS}` },
 ]
 
+export const sunflowerSalesFields: FieldDef[] = [
+  { key: 'sunflowerBox1x5', label: `Sunflower 1x5L Box${UNITS}` },
+  { key: 'sunflowerPouch1', label: `Sunflower 1L Pouch${UNITS}` },
+  { key: 'sunflowerBtl3', label: `Sunflower 3L Bottle${UNITS}` },
+  { key: 'sunflowerBtl45', label: `Sunflower 4.5L Bottle${UNITS}` },
+]
+
 export const stockOilFields: FieldDef[] = [
   { key: 'stockKpgoCan10', label: 'KPGO 10 LTR CAN. RED' },
   { key: 'stockKpgoBtl3', label: 'KPGO 3.0 LTR BOTTLE. RED' },
@@ -170,6 +188,13 @@ export const stockCanolaFields: FieldDef[] = [
   { key: 'stockCanolaBtl45', label: 'Canola 4.5L Bottle' },
 ]
 
+export const stockSunflowerFields: FieldDef[] = [
+  { key: 'stockSunflowerBox1x5', label: 'Sunflower 1x5L Box' },
+  { key: 'stockSunflowerPouch1', label: 'Sunflower 1L Pouch' },
+  { key: 'stockSunflowerBtl3', label: 'Sunflower 3L Bottle' },
+  { key: 'stockSunflowerBtl45', label: 'Sunflower 4.5L Bottle' },
+]
+
 export const STOCK_OPTIONS = ['In Stock', 'Out of Stock', 'Near Out of Stock'] as const
 
 export const DEFAULT_OTHER_BRANDS: OtherBrandRow[] = [
@@ -202,12 +227,14 @@ export function normalizeSalesPayload(
   const ghee = sumPackKg(out, GHEE_PACK_KEYS)
   const waadi = sumPackKg(out, WAADI_PACK_KEYS)
   const canola = sumPackKg(out, CANOLA_PACK_KEYS)
-  const skuSum = oil + ghee + waadi + canola
+  const sunflower = sumPackKg(out, SUNFLOWER_PACK_KEYS)
+  const skuSum = oil + ghee + waadi + canola + sunflower
 
   out.salesOil = oil > 0 ? String(oil) : ''
   out.salesGhee = ghee > 0 ? String(ghee) : ''
   out.salesWaadi = waadi > 0 ? String(waadi) : ''
   out.salesCanola = canola > 0 ? String(canola) : ''
+  out.salesSunflower = sunflower > 0 ? String(sunflower) : ''
 
   if (skuSum > 0) {
     delete out.totalSalesLtrKg
@@ -222,6 +249,7 @@ export const stockSections: ReportSection[] = [
   { title: 'Kashmir Banaspati', fields: stockGheeFields },
   { title: 'Waadi Banaspati', fields: stockWaadiFields },
   { title: 'Kashmir Canola', fields: stockCanolaFields },
+  { title: 'Sunflower', fields: stockSunflowerFields },
 ]
 
 export const salesSections: ReportSection[] = [
@@ -232,6 +260,7 @@ export const salesSections: ReportSection[] = [
   { title: 'Kashmir Banaspati', fields: gheeSalesFields },
   { title: 'Waadi Banaspati', fields: waadiSalesFields },
   { title: 'Kashmir Canola', fields: canolaSalesFields },
+  { title: 'Sunflower', fields: sunflowerSalesFields },
 ]
 
 export const SESSION_KEYS = {

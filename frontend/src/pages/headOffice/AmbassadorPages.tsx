@@ -165,7 +165,7 @@ function SetTargetSalesModal({
           <p className="rounded-xl bg-rose-50 px-3 py-2 text-rose-800">{saveError}</p>
         )}
         <p className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">
-          Sets targets for all categories (including Kashmir Canola). The Ambassadors table shows
+          Sets targets for all categories (including Kashmir Canola and Sunflower). The Ambassadors table shows
           their sum. Canola has no pack SKUs yet — target only.
         </p>
         <label className="block">
@@ -754,9 +754,9 @@ function UploadTargetsModal({
           <div className="font-semibold text-slate-900">1. Download the template</div>
           <p className="text-xs text-slate-500">
             Columns: BA Code, Month, Category, SKU, Target. BA Code is required — the ambassador name
-            is taken from Ambassadors automatically. Same BA Code can have many rows (e.g. all four
-            categories including Kashmir Canola). SKU must match the category — Canola packs:
-            Canola 1x5L Box, Canola 1L Pouches, Canola 3L Bottle, Canola 4.5L Bottle. See sheet
+            is taken from Ambassadors automatically. Same BA Code can have many rows (Oil, Banaspati,
+            Waadi, Canola, and Sunflower). SKU must match the category. Sunflower packs:
+            Sunflower 1x5L Box, Sunflower 1L Pouch, Sunflower 3L Bottle, Sunflower 4.5L Bottle. See sheet
             &quot;Categories &amp; SKUs&quot;.
           </p>
           <Button

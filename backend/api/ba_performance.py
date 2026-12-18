@@ -61,6 +61,13 @@ CANOLA_SKU_KEYS = (
     'canolaBtl45',
     'salesCanola',
 )
+SUNFLOWER_SKU_KEYS = (
+    'sunflowerBox1x5',
+    'sunflowerPouch1',
+    'sunflowerBtl3',
+    'sunflowerBtl45',
+    'salesSunflower',
+)
 
 SKU_LABELS = {
     'kpgoCan10': 'KPGO 10 LTR CAN. RED',
@@ -91,6 +98,11 @@ SKU_LABELS = {
     'canolaBtl3': 'Canola 3L Bottle',
     'canolaBtl45': 'Canola 4.5L Bottle',
     'salesCanola': 'Sales-Canola (LTR)',
+    'sunflowerBox1x5': 'Sunflower 1x5L Box',
+    'sunflowerPouch1': 'Sunflower 1L Pouch',
+    'sunflowerBtl3': 'Sunflower 3L Bottle',
+    'sunflowerBtl45': 'Sunflower 4.5L Bottle',
+    'salesSunflower': 'Sales-Sunflower (LTR)',
 }
 
 
@@ -166,6 +178,7 @@ CATEGORY_NAMES = (
     'Kashmir Banaspati',
     'Waadi Banaspati',
     'Kashmir Canola',
+    'Sunflower',
 )
 
 
@@ -177,7 +190,9 @@ def _category_for_target_sku(sku: str) -> str | None:
     if s in CATEGORY_NAMES:
         return s
     low = s.lower()
-    # Canola before generic "oil" so it is not mapped to Cooking Oil.
+    # Sunflower and Canola before generic "oil" so they are not mapped to Cooking Oil.
+    if 'sunflower' in low:
+        return 'Sunflower'
     if 'canola' in low:
         return 'Kashmir Canola'
     if 'waadi' in low or low.startswith('wbp'):
@@ -366,6 +381,7 @@ def build_ba_performance_dashboard(
     ghee_sales = 0.0
     waadi_sales = 0.0
     canola_sales = 0.0
+    sunflower_sales = 0.0
     uncategorized_sales = 0.0
     sales_by_store: dict[str, float] = defaultdict(float)
     sales_by_sku: dict[str, float] = defaultdict(float)
@@ -388,8 +404,9 @@ def build_ba_performance_dashboard(
         ghee = cats['Kashmir Banaspati']
         waadi = cats['Waadi Banaspati']
         canola = cats.get('Kashmir Canola', 0.0)
+        sunflower = cats.get('Sunflower', 0.0)
         total_line = _sales_num(sales, 'totalSalesLtrKg')
-        sku_sum = oil + ghee + waadi + canola
+        sku_sum = oil + ghee + waadi + canola + sunflower
 
         # Product filter — Total Sales only counts when no category/SKU split
         if category == 'Kashmir Cooking Oil':
@@ -400,6 +417,8 @@ def build_ba_performance_dashboard(
             row_sales = waadi
         elif category == 'Kashmir Canola':
             row_sales = canola
+        elif category == 'Sunflower':
+            row_sales = sunflower
         else:
             row_sales = sku_sum if sku_sum > 0 else total_line
 
@@ -407,7 +426,7 @@ def build_ba_performance_dashboard(
             # Match by label or key — convert pack units to kg
             matched = 0.0
             for key, label in SKU_LABELS.items():
-                if key in ('salesOil', 'salesGhee', 'salesWaadi', 'salesCanola'):
+                if key in ('salesOil', 'salesGhee', 'salesWaadi', 'salesCanola', 'salesSunflower'):
                     continue
                 if sku.lower() in (key.lower(), label.lower()) or label.lower() == sku.lower():
                     matched += kg_for_pack_units(key, sales.get(key))
@@ -425,6 +444,7 @@ def build_ba_performance_dashboard(
             ghee_sales += ghee
             waadi_sales += waadi
             canola_sales += canola
+            sunflower_sales += sunflower
         elif total_line > 0 and not category:
             uncategorized_sales += total_line
 
@@ -436,7 +456,7 @@ def build_ba_performance_dashboard(
 
         sku_vals_added = False
         for key, label in SKU_LABELS.items():
-            if key in ('salesOil', 'salesGhee', 'salesWaadi', 'salesCanola'):
+            if key in ('salesOil', 'salesGhee', 'salesWaadi', 'salesCanola', 'salesSunflower'):
                 continue
             val = kg_for_pack_units(key, sales.get(key))
             if val <= 0:
@@ -449,6 +469,8 @@ def build_ba_performance_dashboard(
                 continue
             if category == 'Kashmir Canola' and key not in CANOLA_SKU_KEYS:
                 continue
+            if category == 'Sunflower' and key not in SUNFLOWER_SKU_KEYS:
+                continue
             if sku and sku.lower() not in (key.lower(), label.lower()):
                 continue
             sales_by_sku[label] += val
@@ -459,7 +481,7 @@ def build_ba_performance_dashboard(
             if not sku or 'uncategor' in sku.lower() or 'total sales' in sku.lower():
                 sales_by_sku['Total Sales (uncategorized)'] += row_sales
 
-    total_sales = oil_sales + ghee_sales + waadi_sales + canola_sales + uncategorized_sales
+    total_sales = oil_sales + ghee_sales + waadi_sales + canola_sales + sunflower_sales + uncategorized_sales
     if category == 'Kashmir Cooking Oil':
         scoped_sales = oil_sales
     elif category == 'Kashmir Banaspati':
@@ -468,6 +490,8 @@ def build_ba_performance_dashboard(
         scoped_sales = waadi_sales
     elif category == 'Kashmir Canola':
         scoped_sales = canola_sales
+    elif category == 'Sunflower':
+        scoped_sales = sunflower_sales
     else:
         scoped_sales = sum(sales_by_store.values()) if sales_by_store else total_sales
 
@@ -507,16 +531,22 @@ def build_ba_performance_dashboard(
     target_sales_total = 0.0  # from BaTarget.sales_kg (HO-entered)
     target_by_store: dict[str, float] = defaultdict(float)
     for t in targets_qs:
-        if category == 'Kashmir Cooking Oil' and t.sku and ('kbp' in t.sku.lower() or 'wbp' in t.sku.lower() or 'ghee' in t.sku.lower()):
+        sku_low = (t.sku or '').lower()
+        if category == 'Kashmir Cooking Oil' and t.sku and ('kbp' in sku_low or 'wbp' in sku_low or 'ghee' in sku_low or 'sunflower' in sku_low):
             continue
-        if category == 'Kashmir Banaspati' and t.sku and ('kpgo' in t.sku.lower() or 'wbp' in t.sku.lower() or 'oil' in t.sku.lower()):
+        if category == 'Kashmir Banaspati' and t.sku and ('kpgo' in sku_low or 'wbp' in sku_low or 'oil' in sku_low or 'sunflower' in sku_low):
             continue
         if category == 'Waadi Banaspati' and t.sku and (
-            'kpgo' in t.sku.lower()
-            or 'kbp' in t.sku.lower()
-            or 'oil' in t.sku.lower()
-            or 'ghee' in t.sku.lower()
+            'kpgo' in sku_low
+            or 'kbp' in sku_low
+            or 'oil' in sku_low
+            or 'ghee' in sku_low
+            or 'sunflower' in sku_low
         ):
+            continue
+        if category == 'Kashmir Canola' and t.sku and 'sunflower' in sku_low:
+            continue
+        if category == 'Sunflower' and t.sku and 'sunflower' not in sku_low:
             continue
         tgt = float(t.target_kg or 0)
         target_total += tgt
@@ -538,6 +568,7 @@ def build_ba_performance_dashboard(
         {'name': 'Kashmir Banaspati', 'value': round(ghee_sales, 1)},
         {'name': 'Waadi Banaspati', 'value': round(waadi_sales, 1)},
         {'name': 'Kashmir Canola', 'value': round(canola_sales, 1)},
+        {'name': 'Sunflower', 'value': round(sunflower_sales, 1)},
     ]
     if uncategorized_sales > 0:
         category_sales.append(
@@ -550,6 +581,7 @@ def build_ba_performance_dashboard(
         'Kashmir Banaspati': ghee_sales,
         'Waadi Banaspati': waadi_sales,
         'Kashmir Canola': canola_sales,
+        'Sunflower': sunflower_sales,
     }
     brand_target_vs_sales = []
     for name in CATEGORY_NAMES:

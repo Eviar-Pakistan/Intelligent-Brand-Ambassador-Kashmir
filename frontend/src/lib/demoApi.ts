@@ -236,6 +236,7 @@ function demoBaPerformance(): BaPerformanceDashboard {
         'Kashmir Banaspati',
         'Waadi Banaspati',
         'Kashmir Canola',
+        'Sunflower',
       ],
       brands: ['Kashmir', 'Waadi'],
       skus: ['1L', '5L', '16kg'],

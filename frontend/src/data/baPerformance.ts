@@ -40,12 +40,14 @@ export type ProductCategory =
   | 'Kashmir Banaspati'
   | 'Waadi Banaspati'
   | 'Kashmir Canola'
+  | 'Sunflower'
 
 export const baPerformanceCategories: ProductCategory[] = [
   'Kashmir Cooking Oil',
   'Kashmir Banaspati',
   'Waadi Banaspati',
   'Kashmir Canola',
+  'Sunflower',
 ]
 export const baPerformanceBrands = ['Kashmir', 'Waadi'] as const
 
@@ -86,6 +88,13 @@ const CANOLA_SKUS = [
   'Canola 4.5L Bottle',
 ] as const
 
+const SUNFLOWER_SKUS = [
+  'Sunflower 1x5L Box',
+  'Sunflower 1L Pouch',
+  'Sunflower 3L Bottle',
+  'Sunflower 4.5L Bottle',
+] as const
+
 export type ProductFilters = {
   category: ProductCategory | null
   brand: string | null
@@ -97,12 +106,13 @@ export function getSkusForCategory(category: ProductCategory | null): string[] {
   if (category === 'Kashmir Banaspati') return [...GHEE_SKUS]
   if (category === 'Waadi Banaspati') return [...WAADI_SKUS]
   if (category === 'Kashmir Canola') return [...CANOLA_SKUS]
-  return [...OIL_SKUS, ...GHEE_SKUS, ...WAADI_SKUS, ...CANOLA_SKUS]
+  if (category === 'Sunflower') return [...SUNFLOWER_SKUS]
+  return [...OIL_SKUS, ...GHEE_SKUS, ...WAADI_SKUS, ...CANOLA_SKUS, ...SUNFLOWER_SKUS]
 }
 
 /** Full LMT catalog for SKU pickers. */
 export function getAllSkus(): string[] {
-  return [...OIL_SKUS, ...GHEE_SKUS, ...WAADI_SKUS, ...CANOLA_SKUS]
+  return [...OIL_SKUS, ...GHEE_SKUS, ...WAADI_SKUS, ...CANOLA_SKUS, ...SUNFLOWER_SKUS]
 }
 
 /** Placeholder chart series until live target data is loaded (Top 10 style). */

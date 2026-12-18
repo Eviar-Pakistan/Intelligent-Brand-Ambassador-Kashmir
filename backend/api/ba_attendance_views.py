@@ -408,7 +408,7 @@ def build_attendance_chart(
         month = [s for s in shifts if s.date.year == d.year and s.date.month == d.month]
         if month:
             return sorted(month, key=lambda s: (s.date, s.id))[0]
-        return None
+    return None
 
     fallback_store = ambassador.store
     fallback_label = '9:00 AM – 6:00 PM'
@@ -1691,9 +1691,9 @@ def ba_submit_daily_report(request):
         existing = BaDailyReport.objects.filter(ambassador=ambassador, shift=shift).first()
     if not existing:
         existing = BaDailyReport.objects.filter(
-            ambassador=ambassador,
-            date=report_date,
-        ).first()
+                ambassador=ambassador,
+                date=report_date,
+            ).first()
 
     if existing:
         existing.store = store
@@ -1964,6 +1964,10 @@ _STOCK_SKU_CATALOG: list[tuple[str, str]] = [
     ('stockCanolaPouch1', 'Canola 1L Pouches'),
     ('stockCanolaBtl3', 'Canola 3L Bottle'),
     ('stockCanolaBtl45', 'Canola 4.5L Bottle'),
+    ('stockSunflowerBox1x5', 'Sunflower 1x5L Box'),
+    ('stockSunflowerPouch1', 'Sunflower 1L Pouch'),
+    ('stockSunflowerBtl3', 'Sunflower 3L Bottle'),
+    ('stockSunflowerBtl45', 'Sunflower 4.5L Bottle'),
 ]
 
 
