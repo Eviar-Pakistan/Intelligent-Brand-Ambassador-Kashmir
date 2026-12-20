@@ -239,9 +239,8 @@ export function BaDailySalesPage() {
     if (showCategory(targetCats, 'Kashmir Canola')) {
       sections.push({ title: 'Kashmir Canola', fields: canolaSalesFields })
     }
-    if (showCategory(targetCats, 'Sunflower')) {
-      sections.push({ title: 'Sunflower', fields: sunflowerSalesFields })
-    }
+    // Sunflower is on every checkout, including BAs whose targets are only the older categories.
+    sections.push({ title: 'Sunflower', fields: sunflowerSalesFields })
     return sections
   }, [targetCats])
 
@@ -335,18 +334,17 @@ export function BaStockReportPage() {
     if (showCategory(targetCats, 'Kashmir Canola')) {
       sections.push({ title: 'Kashmir Canola', fields: stockCanolaFields })
     }
-    if (showCategory(targetCats, 'Sunflower')) {
-      sections.push({ title: 'Sunflower', fields: stockSunflowerFields })
-    }
-    return sections.length
+    const visible = sections.length
       ? sections
       : [
           { title: 'Kashmir Cooking Oil', fields: stockOilFields },
           { title: 'Kashmir Banaspati', fields: stockGheeFields },
           { title: 'Waadi Banaspati', fields: stockWaadiFields },
           { title: 'Kashmir Canola', fields: stockCanolaFields },
-          { title: 'Sunflower', fields: stockSunflowerFields },
         ]
+    // Sunflower is on every stock form, including BAs whose targets are only the older categories.
+    visible.push({ title: 'Sunflower', fields: stockSunflowerFields })
+    return visible
   }, [targetCats])
 
   const stockFields = useMemo(() => stockSections.flatMap((s) => s.fields), [stockSections])
