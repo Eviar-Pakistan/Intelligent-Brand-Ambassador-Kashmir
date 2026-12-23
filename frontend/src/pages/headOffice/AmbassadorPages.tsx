@@ -753,18 +753,19 @@ function UploadTargetsModal({
         <div className="space-y-2">
           <div className="font-semibold text-slate-900">1. Download the template</div>
           <p className="text-xs text-slate-500">
-            Columns: BA Code, Month, Category, SKU, Target. BA Code is required — the ambassador name
-            is taken from Ambassadors automatically. Same BA Code can have many rows (Oil, Banaspati,
-            Waadi, Canola, and Sunflower). SKU must match the category. Sunflower packs:
-            Sunflower 1x5L Box, Sunflower 1L Pouch, Sunflower 3L Bottle, Sunflower 4.5L Bottle. See sheet
-            &quot;Categories &amp; SKUs&quot;.
+            The template lists every BA by store. Month is 2026-12. Category and SKU are filled, and
+            Target is left blank for you to type. Store is only for reference.
           </p>
           <Button
             variant="secondary"
             onClick={() =>
-              void downloadSalesBulkTemplate({
-                baSamples: liveBas.slice(0, 8).map((a) => ({ code: a.code, name: a.name })),
-              })
+              void (async () => {
+                await syncAmbassadorsFromApi().catch(() => {})
+                const bas = getBaAccounts()
+                  .filter((a) => !isDemoBa(a.id) && a.code)
+                  .map((a) => ({ code: a.code, storeName: a.storeName || '' }))
+                await downloadSalesBulkTemplate({ bas })
+              })()
             }
           >
             <Download size={14} /> Download targets template

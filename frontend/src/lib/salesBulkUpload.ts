@@ -18,12 +18,16 @@ import {
 const SHEET = 'Targets'
 
 const COLUMNS = [
+  { key: 'store', header: 'Store', width: 36 },
   { key: 'code', header: 'BA Code', width: 12 },
   { key: 'month', header: 'Month', width: 14 },
   { key: 'category', header: 'Category', width: 24 },
-  { key: 'sku', header: 'SKU', width: 42 },
+  { key: 'sku', header: 'SKU', width: 72 },
   { key: 'target', header: 'Target', width: 12 },
 ] as const
+
+/** Month prefilled on the downloaded targets template. */
+export const TARGETS_TEMPLATE_MONTH = '2026-12'
 
 export type SalesBulkRow = {
   code: string
@@ -137,80 +141,57 @@ function parseNumber(value: unknown, label: string, row: number, errors: string[
   return Math.round(n * 10) / 10
 }
 
-/** Downloads a blank .xlsx template + category/SKU reference sheets. */
+/** Downloads a prefilled .xlsx template + category/SKU reference sheets. */
 export async function downloadSalesBulkTemplate(opts?: {
-  baSamples?: { code: string; name: string }[]
+  bas?: { code: string; storeName: string }[]
 }) {
   const XLSX = await import('xlsx')
 
-  const sheet = XLSX.utils.aoa_to_sheet([COLUMNS.map((c) => c.header)])
+  const bas = [...(opts?.bas ?? [])]
+    .filter((b) => b.code.trim())
+    .sort((a, b) => {
+      const as = a.storeName.trim()
+      const bs = b.storeName.trim()
+      if (!as && bs) return 1
+      if (as && !bs) return -1
+      const byStore = as.localeCompare(bs, undefined, { sensitivity: 'base' })
+      if (byStore) return byStore
+      return a.code.localeCompare(b.code, undefined, { numeric: true, sensitivity: 'base' })
+    })
+
+  const targetRows: (string | number)[][] = [COLUMNS.map((c) => c.header)]
+  for (const ba of bas) {
+    for (const category of baPerformanceCategories) {
+      targetRows.push([
+        ba.storeName.trim(),
+        ba.code.trim(),
+        TARGETS_TEMPLATE_MONTH,
+        category,
+        getSkusForCategory(category).join(', '),
+        '',
+      ])
+    }
+  }
+
+  const sheet = XLSX.utils.aoa_to_sheet(targetRows)
   sheet['!cols'] = COLUMNS.map((c) => ({ wch: c.width }))
 
   const help = XLSX.utils.aoa_to_sheet([
     ['How to fill the Kashmir targets upload template'],
     [],
-    [`1. Add rows on the "${SHEET}" sheet. Do not change the header row.`],
+    [`1. The "${SHEET}" sheet already lists every BA, grouped by store.`],
+    ['2. Store is for reference only. Upload reads BA Code, Month, Category, SKU, and Target.'],
     [
-      '2. BA Code — required. Must match Ambassadors exactly (e.g. BA-016). Name is filled from the database.',
+      '3. BA Code — required. Must match Ambassadors exactly (e.g. BA-016). Name is filled from the database.',
     ],
-    ['3. Month — full month name (e.g. September) or YYYY-MM. Blank = current month.'],
+    [`4. Month is prefilled as ${TARGETS_TEMPLATE_MONTH}. You can change it to another YYYY-MM.`],
     [
-      '4. Category — one of: Kashmir Cooking Oil (KCO), Kashmir Banaspati (KBP), Waadi Banaspati (WBP), Kashmir Canola, Sunflower.',
+      '5. Category and SKU are prefilled. Each row is one category, and SKU lists every pack in that category.',
     ],
-    [
-      '5. SKU — one pack from that category, OR several packs in one cell separated by commas (then Target is for the whole category). Kashmir Canola packs: Canola 1x5L Box, Canola 1L Pouches, Canola 3L Bottle, Canola 4.5L Bottle. Sunflower packs: Sunflower 1x5L Box, Sunflower 1L Pouch, Sunflower 3L Bottle, Sunflower 4.5L Bottle.',
-    ],
-    [
-      '6. Same BA Code can appear on many rows — e.g. four categories (Oil / Banaspati / Waadi / Canola).',
-    ],
-    ['7. Target — numeric target for that row (required). Do not use 0.'],
-    ['8. Save the file, then upload it via Upload targets on Ambassadors.'],
-    [],
-    COLUMNS.map((c) => c.header),
-    [],
-    ['Example (four category rows; use the real BA Code from Ambassadors)'],
-    [
-      opts?.baSamples?.[0]?.code || 'BA-016',
-      '2026-11',
-      'Kashmir Cooking Oil',
-      'KPGO 10 LTR CAN. RED, KPGO 5 LTR TIN. RED',
-      120,
-    ],
-    [
-      opts?.baSamples?.[0]?.code || 'BA-016',
-      '2026-11',
-      'Kashmir Banaspati',
-      'KBP GOLD 10 KG BKT',
-      80,
-    ],
-    [
-      opts?.baSamples?.[0]?.code || 'BA-016',
-      '2026-11',
-      'Waadi Banaspati',
-      'WBP 5 KG BKT',
-      40,
-    ],
-    [
-      opts?.baSamples?.[0]?.code || 'BA-016',
-      '2026-11',
-      'Kashmir Canola',
-      'Kashmir Canola',
-      20,
-    ],
-    [],
-    ['BA Code reference (from Ambassadors)'],
-    ['BA Code', 'BA Name'],
-    ...(opts?.baSamples?.length
-      ? opts.baSamples.map((b) => [b.code, b.name])
-      : [['BA-001', 'Use codes from Ambassadors']]),
+    ['6. Target — type the category target in kg. Leave a row blank only if that BA should not get that category. Do not use 0.'],
+    ['7. Save the file, then upload it via Upload targets on Ambassadors.'],
   ])
-  help['!cols'] = [
-    { wch: 12 },
-    { wch: 14 },
-    { wch: 24 },
-    { wch: 42 },
-    { wch: 12 },
-  ]
+  help['!cols'] = [{ wch: 110 }]
 
   const catRows: (string | number)[][] = [
     ['Category', 'Code', 'SKU'],
@@ -222,7 +203,9 @@ export async function downloadSalesBulkTemplate(opts?: {
             ? 'KBP'
             : cat === 'Waadi Banaspati'
               ? 'WBP'
-              : 'CANOLA'
+              : cat === 'Kashmir Canola'
+                ? 'CANOLA'
+                : 'SUNFLOWER'
       const skus = getSkusForCategory(cat)
       if (skus.length === 0) {
         return [[cat, code, '(no pack SKUs yet — use category name or blank SKU for targets)']]
@@ -370,7 +353,11 @@ export async function parseSalesBulkFile(file: File): Promise<SalesParseResult> 
       }
     }
 
-    const target = parseNumber(idx.target >= 0 ? line[idx.target] : '', 'Target', rowNum, rowErrors)
+    const targetRaw = idx.target >= 0 ? line[idx.target] : ''
+    // Prefilled rows with no Target yet are skipped so a partly filled template can upload.
+    if (targetRaw === '' || targetRaw == null) continue
+
+    const target = parseNumber(targetRaw, 'Target', rowNum, rowErrors)
 
     if (rowErrors.length || !category) {
       errors.push(...rowErrors)
