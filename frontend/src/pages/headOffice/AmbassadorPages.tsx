@@ -750,8 +750,8 @@ function UploadTargetsModal({
         <div className="space-y-2">
           <div className="font-semibold text-slate-900">1. Download the template</div>
           <p className="text-xs text-slate-500">
-            The template lists every BA by store. Month is 2026-12. Category and SKU are filled, and
-            Target is left blank for you to type. Store is only for reference.
+            The template lists every BA who has a store, grouped by store. Month is 2026-12. Category
+            and SKU are filled, and Target is left blank for you to type. Store is only for reference.
           </p>
           <Button
             variant="secondary"
@@ -759,8 +759,8 @@ function UploadTargetsModal({
               void (async () => {
                 await syncAmbassadorsFromApi().catch(() => {})
                 const bas = getBaAccounts()
-                  .filter((a) => !isDemoBa(a.id) && a.code)
-                  .map((a) => ({ code: a.code, storeName: a.storeName || '' }))
+                  .filter((a) => !isDemoBa(a.id) && a.code && a.storeId != null && a.storeName)
+                  .map((a) => ({ code: a.code, storeName: a.storeName }))
                 await downloadSalesBulkTemplate({ bas })
               })()
             }

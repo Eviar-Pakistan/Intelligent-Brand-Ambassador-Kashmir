@@ -148,7 +148,7 @@ export async function downloadSalesBulkTemplate(opts?: {
   const XLSX = await import('xlsx')
 
   const bas = [...(opts?.bas ?? [])]
-    .filter((b) => b.code.trim())
+    .filter((b) => b.code.trim() && b.storeName.trim())
     .sort((a, b) => {
       const as = a.storeName.trim()
       const bs = b.storeName.trim()
@@ -179,7 +179,7 @@ export async function downloadSalesBulkTemplate(opts?: {
   const help = XLSX.utils.aoa_to_sheet([
     ['How to fill the Kashmir targets upload template'],
     [],
-    [`1. The "${SHEET}" sheet already lists every BA, grouped by store.`],
+    [`1. The "${SHEET}" sheet lists every BA who has a store, grouped by store.`],
     ['2. Store is for reference only. Upload reads BA Code, Month, Category, SKU, and Target.'],
     [
       '3. BA Code — required. Must match Ambassadors exactly (e.g. BA-016). Name is filled from the database.',
