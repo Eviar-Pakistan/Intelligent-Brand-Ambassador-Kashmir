@@ -635,13 +635,10 @@ function UploadTargetsModal({
   onClose: () => void
   onImported: (count: number) => void
 }) {
-  const accounts = useBaAccounts()
   const inputRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [fileName, setFileName] = useState('')
   const [result, setResult] = useState<SalesParseResult | null>(null)
-
-  const liveBas = accounts.filter((a) => !isDemoBa(a.id) && a.code)
 
   function close() {
     setResult(null)
